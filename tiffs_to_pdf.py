@@ -1,0 +1,87 @@
+import os
+import csv
+import sys
+from datetime import datetime, date
+
+pdfs_created = []
+
+# create pdfs with imagemagick
+def magick(tiff_files_string, pdf_filename, num_of_tiffs, dir):
+	os.system('magick ' + tiff_files_string + ' ' + f'"{pdf_filename}"')
+	if os.path.exists(pdf_filename):
+		print(f"You created this pdf from {num_of_tiffs} tiffs in the {dir} directory : {pdf_filename} ")
+		pdfs_created.append(pdf_filename)
+
+
+# if there are tiff files, sort them, build a string, and call the magick function
+# note: building a string from the sorted array was the only way that I could figure out how to 
+# include the variety of tiff extensions that might be found and to keep the images in order
+def process_tiff_files(tiff_files, pdf_filename, dir):
+	print("*****************************")
+	print(f"Checking the {dir} directory for tiff files")
+	num_of_tiffs = len(tiff_files)
+	if num_of_tiffs > 0:
+			tiff_files.sort()
+			tiff_files_string = ''
+			for tiff_file in tiff_files:
+				tiff_files_string += f'"{tiff_file}"'+' '
+			magick(tiff_files_string, pdf_filename, num_of_tiffs, dir)
+	else:
+		print("There aren't any tiff files in ", dir)
+
+# given a directory, look in all of the nested directories for tiff files and add
+# them to a list
+def find_tiffs(filepath):
+	for root, dirs, files in os.walk(filepath):
+		tiff_files = []
+		pdf_filename = os.path.join(root, os.path.split(root)[1]+'.pdf')
+		#check to see if pdf_filename exists, if it does, do not overwrite.
+		# instead, create a new pdf_filename by adding a number to the end
+		i=0
+		while os.path.exists(pdf_filename):
+			i+=1
+			pdf_filename = os.path.join(root, os.path.split(root)[1]+'_'+str(i)+'.pdf')
+		# look in all of the nested directories for tiff files
+		for file in files:
+			if file.lower().endswith(".tif") or file.lower().endswith(".tiff"):
+				tiff_path = os.path.join(root, file)
+				tiff_files.append(tiff_path)
+		process_tiff_files(tiff_files, pdf_filename, root)
+				
+
+
+# given a csv with a list of directories, run find_tiffs
+# the csv should have only one column without a header that includes the full path to the directories
+def read_csv(filepath):
+	with open(filepath, mode='r') as file:
+		csvFile = csv.reader(file)
+		for dir in csvFile:
+			find_tiffs(dir[0])
+
+# get csv file path argument from command line
+if len(sys.argv) > 1:
+	read_csv(sys.argv[1])
+else:
+	print("Usage: ptyhon3 [path_to/tiffs_to_pdf.py] [csv_path]")
+
+# create report that saves to current directory
+def create_report(pdfs_created):
+	if len(pdfs_created) > 0:
+		current_dir = os.getcwd()
+		today = str(date.today())
+		exact_time = str(datetime.now())
+		report_file_name = today + '_tiff_to_pdf_report.txt'
+		report_path = os.path.join(current_dir, report_file_name)
+		with open(report_path, 'a') as f:
+			writer = csv.writer(f)
+			row = [f"PDFs created at {exact_time}"]
+			writer.writerow(row)
+			writer.writerow(['*******************'])
+			for pdf in pdfs_created:
+				writer.writerow([pdf])
+		print("**********************")
+		print("A report has been saved here: ", report_path)
+
+create_report(pdfs_created)
+
+
