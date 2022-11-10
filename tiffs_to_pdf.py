@@ -55,7 +55,11 @@ def find_tiffs(filepath):
 def read_csv(filepath):
 	with open(filepath, mode='r') as file:
 		csvFile = csv.reader(file)
-		for dir in csvFile:
+		directories = list(csvFile)
+		for dir in directories:
+			if not os.path.exists(dir[0]):
+				sys.exit(f"{dir} does not exist. Please check your CSV.")
+		for dir in directories:
 			find_tiffs(dir[0])
 
 # get csv file path argument from command line
