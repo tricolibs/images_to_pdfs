@@ -56,6 +56,7 @@ def read_csv(filepath):
 	with open(filepath, mode='r') as file:
 		csvFile = csv.reader(file)
 		directories = list(csvFile)
+		# check the csv first to make sure that the directories exist
 		for dir in directories:
 			if not os.path.exists(dir[0]):
 				sys.exit(f"{dir} does not exist. Please check your CSV.")
