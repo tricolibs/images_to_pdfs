@@ -2,12 +2,15 @@ import os
 import csv
 import sys
 from datetime import datetime, date
+import img2pdf
 
 pdfs_created = []
 
 # create pdfs with imagemagick
-def magick(tiff_files_string, pdf_filename, num_of_tiffs, dir):
-	os.system('magick ' + tiff_files_string + ' ' + f'"{pdf_filename}"')
+def magick(tiff_files, pdf_filename, num_of_tiffs, dir):
+	#os.system('magick ' + tiff_files_string + ' ' + f'"{pdf_filename}"')
+	with open(pdf_filename, "wb") as f:
+		f.write(img2pdf.convert(tiff_files))
 	if os.path.exists(pdf_filename):
 		print(f"You created this pdf from {num_of_tiffs} tiffs in the {dir} directory : {pdf_filename} ")
 		pdfs_created.append(pdf_filename)
@@ -22,10 +25,10 @@ def process_tiff_files(tiff_files, pdf_filename, dir):
 	num_of_tiffs = len(tiff_files)
 	if num_of_tiffs > 0:
 			tiff_files.sort()
-			tiff_files_string = ''
-			for tiff_file in tiff_files:
-				tiff_files_string += f'"{tiff_file}"'+' '
-			magick(tiff_files_string, pdf_filename, num_of_tiffs, dir)
+			#tiff_files_string = ''
+			#for tiff_file in tiff_files:
+				#tiff_files_string += f'"{tiff_file}"'+' '
+			magick(tiff_files, pdf_filename, num_of_tiffs, dir)
 	else:
 		print("There aren't any tiff files in ", dir)
 
