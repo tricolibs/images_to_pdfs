@@ -4,6 +4,7 @@ import sys
 from datetime import datetime, date
 import img2pdf
 
+
 pdfs_created = []
 
 # create pdfs with imagemagick
@@ -14,6 +15,10 @@ def magick(tiff_files, pdf_filename, num_of_tiffs, dir):
 	if os.path.exists(pdf_filename):
 		print(f"You created this pdf from {num_of_tiffs} tiffs in the {dir} directory : {pdf_filename} ")
 		pdfs_created.append(pdf_filename)
+	else:
+		print("!!!!!!! Warning !!!!!!!!!")
+		print(f"Unable to create {pdf_filename}")
+		print("!!!!!!!!!!!!!!!!!!!!!!!!!")
 
 
 # if there are tiff files, sort them, build a string, and call the magick function
