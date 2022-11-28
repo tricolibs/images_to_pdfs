@@ -44,24 +44,21 @@ def compress_pdf(pdf_filename):
 		print("!!!!!!!!!!!!!!!!!!!!!!!!!")
 
 
-# create pdfs with imagemagick
-def magick(tiff_files, pdf_filename, num_of_tiffs, dir):
-	#os.system('magick ' + tiff_files_string + ' ' + f'"{pdf_filename}"')
+# create pdfs with img2pdf
+def to_pdf(tiff_files, pdf_filename, dir):
 	with open(pdf_filename, "wb") as f:
 		f.write(img2pdf.convert(tiff_files, first_frame_only=True, nodate=True))
 	compress_pdf(pdf_filename)
 
 
-# if there are tiff files, sort them, build a string, and call the magick function
-# note: building a string from the sorted array was the only way that I could figure out how to 
-# include the variety of tiff extensions that might be found and to keep the images in order
+# if there are tiff files, sort them and call the to_pdf function
 def process_tiff_files(tiff_files, pdf_filename, dir):
 	print("*****************************")
 	print(f"Checking the {dir} directory for tiff files")
 	num_of_tiffs = len(tiff_files)
 	if num_of_tiffs > 0:
 			tiff_files.sort()
-			magick(tiff_files, pdf_filename, num_of_tiffs, dir)
+			to_pdf(tiff_files, pdf_filename, dir)
 	else:
 		print("There aren't any tiff files in ", dir)
 
