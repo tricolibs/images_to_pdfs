@@ -1,6 +1,8 @@
 This program requires that you have installed the python modules: 
-img2pdf https://github.com/myollie/img2pdf 
-ghostscript https://pypi.org/project/ghostscript/ 
+
+1. img2pdf https://github.com/myollie/img2pdf 
+2. ghostscript https://pypi.org/project/ghostscript/ 
+
 You should be able to do this using `pip install img2pdf` and `pip install ghostscript` 
 
 To run, put the full paths of the collections into a csv file. Do not include headers. See example.csv in this repository for what the csv should look like.
