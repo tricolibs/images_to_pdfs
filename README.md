@@ -7,7 +7,7 @@ You should be able to do this using `pip install img2pdf` and `pip install ghost
 
 To run, put the full paths of the collections into a csv file. Do not include headers. See example.csv in this repository for what the csv should look like.
 
-Then call the program in your terminal like so `python3 [path_to_program] [path_to_csv]` (If you only have one version of Python on your computer, you can leave off the "3" after "python"). For example, on my computer, the commanad might look like `python3 /Users/lpenland/projects/tiffs_to_pdfs/tiffs_to_pdf.py /Users/lpenland/projects/tiffs_to_pdfs/example.csv`
+Then call the program in your terminal like so `python3 [path_to_program] [path_to_csv]` For example, on my computer, the command might look like `python3 /Users/lpenland/projects/tiffs_to_pdfs/tiffs_to_pdf.py /Users/lpenland/projects/tiffs_to_pdfs/example.csv` (If you only have one version of Python on your computer, you can leave off the version number, in my case "3", after "python").
 
 It will give you progress updates in your terminal, and when it is finished running it will generate a report with a list of the pdfs that it created. It may take a long time for folders that contain a lot of tiffs, and if the folder is too large, it may skip it. 
 
