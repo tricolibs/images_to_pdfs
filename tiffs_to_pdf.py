@@ -11,7 +11,7 @@ pdfs_created = []
 def magick(tiff_files, pdf_filename, num_of_tiffs, dir):
 	#os.system('magick ' + tiff_files_string + ' ' + f'"{pdf_filename}"')
 	with open(pdf_filename, "wb") as f:
-		f.write(img2pdf.convert(tiff_files))
+		f.write(img2pdf.convert(tiff_files, first_frame_only=True, nodate=True))
 	if os.path.exists(pdf_filename):
 		print(f"You created this pdf from {num_of_tiffs} tiffs in the {dir} directory : {pdf_filename} ")
 		pdfs_created.append(pdf_filename)
@@ -87,6 +87,7 @@ def create_report(pdfs_created):
 		report_path = os.path.join(current_dir, report_file_name)
 		with open(report_path, 'a') as f:
 			writer = csv.writer(f)
+			writer.writerow(['*******************'])
 			row = [f"PDFs created at {exact_time}"]
 			writer.writerow(row)
 			writer.writerow(['*******************'])
