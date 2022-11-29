@@ -2,30 +2,63 @@ import os
 import csv
 import sys
 from datetime import datetime, date
+import img2pdf
+import ghostscript
+
 
 pdfs_created = []
 
-# create pdfs with imagemagick
-def magick(tiff_files_string, pdf_filename, num_of_tiffs, dir):
-	os.system('magick ' + tiff_files_string + ' ' + f'"{pdf_filename}"')
+# compress pdf using ghostscript
+# This is adapted from https://gist.github.com/ahmed-musallam/27de7d7c5ac68ecbd1ed65b6b48416f9
+def compress_pdf(pdf_filename):
+	pdf_filename_compressed = os.path.splitext(pdf_filename)[0] + "_compressed.pdf"
+	args = [
+		"-q",
+		"-dNOPAUSE",
+		"-dBatch",
+		"-dSAFER",
+		"-sDEVICE=pdfwrite",
+		"-dCompatibilityLevel=1.3",
+		"-dPDFSETTINGS=/default",
+		"-dColorImageDownSampleType=/Bicubic",
+		"-dColorImageResolution=144",
+		"-dGrayImageDownsampleType=/Bicubic", 
+		"-dGrayImageResolution=144", 
+		"-dMonoImageDownsampleType=/Bicubic", 
+		"-dMonoImageResolution=144",
+		"-sOutputFile=" + pdf_filename_compressed,
+		pdf_filename
+	]
+
+	ghostscript.Ghostscript(*args)	
+
+	# delete the full-size pdf and replace with compressed pdf
 	if os.path.exists(pdf_filename):
-		print(f"You created this pdf from {num_of_tiffs} tiffs in the {dir} directory : {pdf_filename} ")
+		os.remove(pdf_filename)
+		os.rename(pdf_filename_compressed, pdf_filename)
+		print(f"You created this pdf : {pdf_filename} ")
 		pdfs_created.append(pdf_filename)
+	else:
+		print("!!!!!!! Warning !!!!!!!!!")
+		print(f"Unable to create {pdf_filename}")
+		print("!!!!!!!!!!!!!!!!!!!!!!!!!")
 
 
-# if there are tiff files, sort them, build a string, and call the magick function
-# note: building a string from the sorted array was the only way that I could figure out how to 
-# include the variety of tiff extensions that might be found and to keep the images in order
+# create pdfs with img2pdf
+def to_pdf(tiff_files, pdf_filename, dir):
+	with open(pdf_filename, "wb") as f:
+		f.write(img2pdf.convert(tiff_files, first_frame_only=True, nodate=True))
+	compress_pdf(pdf_filename)
+
+
+# if there are tiff files, sort them and call the to_pdf function
 def process_tiff_files(tiff_files, pdf_filename, dir):
 	print("*****************************")
 	print(f"Checking the {dir} directory for tiff files")
 	num_of_tiffs = len(tiff_files)
 	if num_of_tiffs > 0:
 			tiff_files.sort()
-			tiff_files_string = ''
-			for tiff_file in tiff_files:
-				tiff_files_string += f'"{tiff_file}"'+' '
-			magick(tiff_files_string, pdf_filename, num_of_tiffs, dir)
+			to_pdf(tiff_files, pdf_filename, dir)
 	else:
 		print("There aren't any tiff files in ", dir)
 
@@ -79,6 +112,7 @@ def create_report(pdfs_created):
 		report_path = os.path.join(current_dir, report_file_name)
 		with open(report_path, 'a') as f:
 			writer = csv.writer(f)
+			writer.writerow(['*******************'])
 			row = [f"PDFs created at {exact_time}"]
 			writer.writerow(row)
 			writer.writerow(['*******************'])
