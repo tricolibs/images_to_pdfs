@@ -1,4 +1,6 @@
-This program requires that you have installed the python modules: 
+This program requires that you have GhostScript on your computer. You may already have GhostScript. To check on Mac, simply type `gs -h` in your terminal. On Windows try `GSWIN64 -h` If GhostScript is installed, you will see help information. If it is not installed, you will see an error. Follow the instructions here to install: https://www.ghostscript.com/releases/gsdnld.html, or if you have a Mac and Homebrew, you can do `brew install ghostscript`
+
+You will also need two python modules: 
 
 1. img2pdf https://github.com/myollie/img2pdf 
 2. ghostscript https://pypi.org/project/ghostscript/ 
